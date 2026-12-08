@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Set group savings goals in satoshis and try tracking contributions in the MicroLock demo.">
 <title>MicroLock — Save in Sats, Together</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
+    color-scheme: dark;
     --mint: #3DFFD0;
     --mint-dim: #1ABFA0;
     --mint-glow: rgba(61, 255, 208, 0.15);
@@ -23,7 +25,36 @@
     --font-body: 'Inter', sans-serif;
   }
  
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
+
+  html { scroll-padding-top: 96px; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 120;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--mint);
+    color: var(--bg);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus { transform: translateY(0); }
  
   body {
     background: var(--bg);
@@ -34,17 +65,23 @@
   }
 
   /* ── NAV ── */
-  nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 40px;
-    border-bottom: 1px solid var(--border);
+  .site-header {
     position: sticky;
     top: 0;
+    border-bottom: 1px solid var(--border);
     background: rgba(10,10,10,0.92);
     backdrop-filter: blur(12px);
     z-index: 100;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 40px;
   }
  
   .logo {
@@ -60,16 +97,27 @@
   .logo-icon {
     width: 32px; height: 32px;
     background: var(--orange);
+    color: var(--bg);
     border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 16px;
+    font-size: 20px;
   }
- 
-  .logo span { color: var(--mint); }
+
+  .logo-wordmark > span { color: var(--mint); }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .nav-links a:hover { color: var(--text); }
  
   .nav-right { display: flex; align-items: center; gap: 16px; }
  
-sats-ticker {
+  .sats-ticker {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -77,8 +125,9 @@ sats-ticker {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 100px;
-    font-size: 13px;
+    font-size: 12px;
     font-family: var(--font-display);
+    white-space: nowrap;
   }
  
   .sats-ticker .dot {
@@ -94,14 +143,21 @@ sats-ticker {
   }
 
 
+  .btn-primary, .btn-mint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+  }
+
   .btn-primary {
     background: var(--orange);
-    color: #fff;
+    color: var(--bg);
     border: none;
     border-radius: 100px;
-    padding: 10px 22px;
+    padding: 10px 20px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
     font-family: var(--font-display);
     cursor: pointer;
     transition: all 0.2s;
@@ -134,12 +190,12 @@ sats-ticker {
 
   /* ── HERO ── */
   .hero {
-    padding: 80px 40px 60px;
+    padding: 88px 40px 80px;
     max-width: 1100px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
     align-items: center;
   }
  
@@ -155,10 +211,10 @@ sats-ticker {
  
   .hero h1 {
     font-family: var(--font-display);
-    font-size: 52px;
+    font-size: clamp(44px, 5.5vw, 72px);
     font-weight: 700;
     line-height: 1.05;
-    letter-spacing: -1.5px;
+    letter-spacing: -0.06em;
     margin-bottom: 20px;
   }
  
@@ -173,21 +229,25 @@ sats-ticker {
     max-width: 420px;
   }
  
-  .hero-ctas { display: flex; gap: 12px; align-items: center; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
  
   .hero-stats {
-    display: flex;
-    gap: 32px;
-    margin-top: 48px;
-    padding-top: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 36px;
+    padding-top: 24px;
     border-top: 1px solid var(--border);
   }
+
+  .hero-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
  
   .hero-stat-val {
     font-family: var(--font-display);
-    font-size: 26px;
+    font-size: clamp(20px, 3vw, 28px);
     font-weight: 700;
     letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
   }
  
   .hero-stat-val.orange { color: var(--orange); }
@@ -205,9 +265,31 @@ sats-ticker {
   .vault-showcase {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     position: relative;
+    isolation: isolate;
   }
+
+  .vault-showcase::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -64px -36px;
+    background: radial-gradient(ellipse 46% 40% at 53% 42%, rgba(255, 107, 26, 0.14), transparent),
+                radial-gradient(ellipse 46% 34% at 53% 65%, rgba(61, 255, 208, 0.09), transparent);
+    pointer-events: none;
+  }
+
+  .showcase-title {
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .vault-list { display: grid; gap: 12px; }
  
   .vault-card {
     background: var(--surface);
@@ -216,8 +298,7 @@ sats-ticker {
     padding: 24px;
     display: flex;
     align-items: center;
-    gap: 20px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    gap: 18px;
     position: relative;
     overflow: hidden;
   }
@@ -241,54 +322,64 @@ sats-ticker {
 
   /* ── VAULT RING (signature element) ── */
   .vault-ring {
+    --ring-color: var(--mint);
     position: relative;
+    display: grid;
+    place-items: center;
     flex-shrink: 0;
+    width: 74px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(var(--ring-color) var(--progress, 0%), var(--border) 0);
   }
- 
-  .vault-ring svg { transform: rotate(-90deg); }
- 
-  .vault-ring .ring-bg { fill: none; stroke: var(--border); stroke-width: 4; }
-  .vault-ring .ring-fill { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1); }
-  .vault-ring .ring-fill.mint { stroke: var(--mint); }
-  .vault-ring .ring-fill.orange { stroke: var(--orange); }
+
+  .vault-card.featured .vault-ring { --ring-color: var(--orange); }
+
+  .vault-ring::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: inherit;
+    background: var(--surface);
+  }
  
   .vault-ring-pct {
-    position: absolute;
-    inset: 0;
+    position: relative;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    align-items: baseline;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 14px;
+    color: var(--ring-color);
     line-height: 1;
   }
- 
-  .vault-ring-pct .pct-num { font-size: 15px; }
-  .vault-ring-pct .pct-sym { font-size: 9px; color: var(--text-muted); }
- 
+
+  .vault-ring-pct .pct-num { font-size: 22px; }
+  .vault-ring-pct .pct-sym { font-size: 11px; }
+
   .vault-info { flex: 1; min-width: 0; }
+
+  .vault-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
   .vault-name {
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
-    margin-bottom: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
- 
-  .vault-goal-text {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 10px;
+    overflow-wrap: anywhere;
   }
  
   .vault-sats {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px;
+    gap: 0 4px;
+    overflow-wrap: anywhere;
   }
  
   .vault-sats .sats-num {
@@ -297,6 +388,8 @@ sats-ticker {
     font-weight: 700;
     color: var(--mint);
   }
+
+  .vault-card.featured .sats-num { color: var(--orange); }
  
   .vault-sats .sats-of {
     font-size: 12px;
@@ -306,7 +399,6 @@ sats-ticker {
   .vault-members {
     display: flex;
     margin-top: 8px;
-    gap: -4px;
   }
  
   .member-avatar {
@@ -317,8 +409,13 @@ sats-ticker {
     display: flex; align-items: center; justify-content: center;
     font-weight: 700;
     font-family: var(--font-display);
-    margin-right: -6px;
+    background: #233f38;
+    color: #baf9e7;
   }
+
+  .member-avatar + .member-avatar { margin-left: -5px; }
+  .member-avatar:nth-child(3n + 2) { background: #473027; color: #ffd3a8; }
+  .member-avatar:nth-child(3n + 3) { background: #332847; color: #e4d3ff; }
  
   .vault-badge {
     font-size: 10px;
@@ -337,59 +434,40 @@ sats-ticker {
  
   /* ── SECTION: HOW IT WORKS ── */
   .section {
-    padding: 80px 40px;
+    padding: 72px 40px 80px;
     max-width: 1100px;
     margin: 0 auto;
   }
  
-  .section-eyebrow {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: var(--orange);
-    font-family: var(--font-display);
-    margin-bottom: 14px;
-  }
- 
   .section-title {
     font-family: var(--font-display);
-    font-size: 36px;
+    font-size: clamp(28px, 4vw, 36px);
     font-weight: 700;
     letter-spacing: -1px;
-    margin-bottom: 48px;
+    margin-bottom: 24px;
   }
  
   .steps-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    list-style: none;
   }
  
   .step-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 28px 24px;
-    transition: border-color 0.2s;
+    padding: 24px;
   }
- 
-  .step-card:hover { border-color: var(--mint); }
  
   .step-num {
-    font-family: var(--font-display);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: var(--mint);
-    margin-bottom: 16px;
-    opacity: 0.6;
-  }
- 
-  .step-icon {
-    font-size: 28px;
-    margin-bottom: 14px;
     display: block;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mint);
+    margin-bottom: 12px;
   }
  
   .step-title {
@@ -409,38 +487,47 @@ sats-ticker {
 
   /* ── POOLS DASHBOARD ── */
   .dashboard {
-    padding: 0 40px 80px;
+    padding: 0 40px;
     max-width: 1100px;
     margin: 0 auto;
   }
  
   .dashboard-header {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    margin-bottom: 28px;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
   }
  
   .dashboard-title {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: clamp(28px, 4vw, 36px);
     font-weight: 700;
     letter-spacing: -0.5px;
+  }
+
+  .dashboard-note {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
   }
  
   .pools-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
  
   .pool-card {
+    display: flex;
+    flex-direction: column;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 28px;
-    cursor: pointer;
-    transition: all 0.25s;
+    padding: 22px;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
     position: relative;
     overflow: hidden;
   }
@@ -454,27 +541,34 @@ sats-ticker {
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.3s;
+    pointer-events: none;
   }
  
-  .pool-card:hover {
-    border-color: #333;
+  .pool-card:hover, .pool-card:focus-within {
+    border-color: #484848;
     transform: translateY(-3px);
     box-shadow: 0 16px 40px rgba(0,0,0,0.5);
   }
  
-  .pool-card:hover::after { transform: scaleX(1); }
+  .pool-card:hover::after, .pool-card:focus-within::after { transform: scaleX(1); }
  
   .pool-card-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 14px;
   }
  
   .pool-emoji {
-    font-size: 32px;
-    margin-bottom: 10px;
-    display: block;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface2);
+    font-size: 23px;
   }
  
   .pool-card-title {
@@ -483,23 +577,28 @@ sats-ticker {
     font-weight: 700;
     letter-spacing: -0.4px;
     margin-bottom: 4px;
+    overflow-wrap: anywhere;
   }
  
   .pool-card-desc {
     font-size: 12.5px;
     color: var(--text-muted);
-    margin-bottom: 20px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
+
+  .pool-card-desc:empty { display: none; }
  
   .pool-progress-bar {
     height: 4px;
     background: var(--border);
     border-radius: 2px;
-    margin-bottom: 12px;
+    margin: 16px 0 10px;
     overflow: hidden;
   }
  
   .pool-progress-fill {
+    width: var(--progress, 0%);
     height: 100%;
     border-radius: 2px;
     background: linear-gradient(90deg, var(--mint), var(--mint-dim));
@@ -514,7 +613,10 @@ sats-ticker {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
   }
  
   .pool-saved {
@@ -526,6 +628,8 @@ sats-ticker {
   }
  
   .pool-saved.warm { color: var(--orange); }
+
+  .pool-unit { font-size: 12px; font-weight: 600; letter-spacing: 0; }
  
   .pool-goal {
     font-size: 12px;
@@ -536,7 +640,10 @@ sats-ticker {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
     border-top: 1px solid var(--border);
   }
  
@@ -545,6 +652,8 @@ sats-ticker {
     align-items: center;
     gap: 8px;
   }
+
+  .pool-members-row .vault-members { margin-top: 0; }
  
   .pool-member-count {
     font-size: 12px;
@@ -552,14 +661,32 @@ sats-ticker {
   }
  
   .pool-days {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
     font-size: 11px;
     color: var(--text-muted);
     font-weight: 500;
     font-family: var(--font-display);
   }
- 
-  .pool-days strong {
-    color: var(--orange);
+
+  .pool-days.met {
+    border-color: var(--mint-dim);
+    color: var(--mint);
+  }
+
+  .pool-action {
+    border: 0;
+    background: none;
+    color: var(--mint);
+    font: 600 13px var(--font-display);
+    cursor: pointer;
+  }
+
+  .pool-action::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
  
 
@@ -575,7 +702,7 @@ sats-ticker {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    min-height: 260px;
+    min-height: 240px;
     transition: all 0.2s;
     color: var(--text-muted);
   }
@@ -605,38 +732,25 @@ sats-ticker {
 
 
   /* ── MODAL ── */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
+  .modal::backdrop {
     background: rgba(0,0,0,0.8);
     backdrop-filter: blur(8px);
-    z-index: 200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s;
-  }
- 
-  .modal-overlay.open {
-    opacity: 1;
-    pointer-events: all;
   }
  
   .modal {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 24px;
-    padding: 40px;
-    width: 100%;
-    max-width: 480px;
-    transform: translateY(24px);
-    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
-    position: relative;
+    color: var(--text);
+    padding: clamp(18px, 5vw, 32px);
+    margin: auto;
+    width: min(480px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
   }
- 
-  .modal-overlay.open .modal { transform: translateY(0); }
+
+  body:has(.modal[open]) { overflow: hidden; }
  
   .modal-title {
     font-family: var(--font-display);
@@ -644,12 +758,14 @@ sats-ticker {
     font-weight: 700;
     letter-spacing: -0.5px;
     margin-bottom: 6px;
+    padding-right: 36px;
   }
  
   .modal-sub {
     font-size: 13.5px;
     color: var(--text-muted);
-    margin-bottom: 28px;
+    margin-bottom: 20px;
+    line-height: 1.55;
   }
  
   .modal-close {
@@ -669,8 +785,12 @@ sats-ticker {
   .modal-close:hover { color: var(--text); background: var(--border); }
  
   .form-field {
-    margin-bottom: 20px;
+    min-width: 0;
+    margin-bottom: 14px;
+    border: 0;
   }
+
+  .form-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
  
   .form-label {
     display: block;
@@ -688,7 +808,7 @@ sats-ticker {
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 12px 16px;
+    padding: 11px 12px;
     font-size: 14px;
     font-family: var(--font-body);
     color: var(--text);
@@ -697,42 +817,45 @@ sats-ticker {
   }
  
   .form-input:focus { border-color: var(--mint); }
-  .form-input::placeholder { color: var(--border); }
+  .form-input::placeholder { color: var(--text-muted); }
  
   .emoji-picker {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
   }
  
   .emoji-btn {
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 8px;
+    padding: 7px 0;
     font-size: 20px;
     cursor: pointer;
     transition: all 0.15s;
     text-align: center;
   }
  
-  .emoji-btn:hover, .emoji-btn.selected {
+  .emoji-btn:hover, .emoji-btn:has(:checked) {
     border-color: var(--mint);
     background: var(--mint-glow);
   }
+
+  .emoji-btn:has(:focus-visible) { outline: 2px solid var(--mint); outline-offset: 2px; }
  
   .sat-converter {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 8px;
-    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin: -4px 0 14px;
+    padding: 9px 10px;
     background: var(--bg);
     border-radius: 8px;
     border: 1px solid var(--border);
   }
  
-  .sat-converter .btc-icon { font-size: 16px; }
+  .sat-converter .btc-icon { font-size: 16px; color: var(--orange); }
  
   .sat-converter .converted {
     font-family: var(--font-display);
@@ -750,7 +873,7 @@ sats-ticker {
   .modal-footer {
     display: flex;
     gap: 10px;
-    margin-top: 28px;
+    margin-top: 20px;
   }
  
   .modal-footer .btn-primary { flex: 1; padding: 14px; font-size: 15px; border-radius: 12px; }
@@ -768,13 +891,15 @@ sats-ticker {
   }
  
   .modal-footer .btn-ghost:hover { border-color: var(--text-muted); color: var(--text); }
+
+  .modal button:disabled { opacity: 0.5; cursor: default; }
  
   /* ── CONTRIBUTE MODAL ── */
   .contrib-pool-info {
     background: var(--bg);
     border-radius: 12px;
     padding: 16px;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -787,26 +912,27 @@ sats-ticker {
     font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.3px;
+    overflow-wrap: anywhere;
   }
  
   .contrib-pool-progress {
     font-size: 12px;
     color: var(--text-muted);
     margin-top: 2px;
+    overflow-wrap: anywhere;
   }
  
   .sat-quick-amounts {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
   }
  
   .sat-quick-btn {
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 8px;
+    padding: 9px 2px;
     cursor: pointer;
     text-align: center;
     transition: all 0.15s;
@@ -828,34 +954,43 @@ sats-ticker {
     margin-top: 2px;
   }
  
-  .sat-quick-btn:hover, .sat-quick-btn.selected {
+  .sat-quick-btn:enabled:hover, .sat-quick-btn[aria-pressed="true"] {
     border-color: var(--mint);
     background: var(--mint-glow);
   }
-   /* ── BITCOIN WHY SECTION ── */
+
+  .form-note {
+    margin-top: 7px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── BITCOIN WHY SECTION ── */
   .why-section {
     background: var(--surface);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-    padding: 80px 40px;
+    padding: 64px 40px;
   }
  
   .why-inner {
-    max-width: 1100px;
+    max-width: 1020px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 64px);
     align-items: center;
   }
  
   .why-quote {
     font-family: var(--font-display);
-    font-size: 32px;
+    font-size: clamp(28px, 4vw, 36px);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -1px;
-    margin-bottom: 24px;
+    margin-bottom: 12px;
   }
  
   .why-quote .hl { color: var(--orange); }
@@ -864,42 +999,24 @@ sats-ticker {
     font-size: 15px;
     color: var(--text-muted);
     line-height: 1.7;
-    margin-bottom: 24px;
   }
- 
-  .why-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
- 
-  .why-pill {
-    padding: 6px 14px;
-    border-radius: 100px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: var(--font-display);
-  }
- 
-  .why-pill.mint { background: var(--mint-glow); color: var(--mint); border: 1px solid var(--mint-dim); }
-  .why-pill.orange { background: var(--orange-glow); color: var(--orange); border: 1px solid var(--orange); }
  
   .why-stats-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
  
   .why-stat-box {
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 24px;
+    padding: clamp(12px, 3vw, 24px);
   }
  
   .why-stat-val {
     font-family: var(--font-display);
-    font-size: 30px;
+    font-size: clamp(22px, 4vw, 30px);
     font-weight: 700;
     letter-spacing: -1px;
     margin-bottom: 4px;
@@ -914,5 +1031,701 @@ sats-ticker {
     line-height: 1.4;
   }
 
+  .site-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 40px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
 
+  .footer-brand {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
 
+  .site-footer a:hover { color: var(--mint); }
+
+  .status-message {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 110;
+    max-width: min(440px, calc(100% - 32px));
+    padding: 12px 16px;
+    border: 1px solid var(--mint-dim);
+    border-radius: 12px;
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  .status-message:empty { opacity: 0; }
+
+  @media (max-width: 880px) {
+    .site-nav, .hero, .dashboard, .section, .why-section, .site-footer { padding-inline: 24px; }
+    .sats-ticker { display: none; }
+    .hero { padding-block: 64px; }
+    .vault-card { padding: 18px; }
+    .pools-grid, .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pool-card-add:nth-child(odd) { grid-column: 1 / -1; min-height: 130px; }
+  }
+
+  @media (max-width: 740px) {
+    .hero, .why-inner { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding-block: 52px; }
+    .section, .why-section { padding-block: 48px; }
+  }
+
+  @media (max-width: 560px) {
+    html { scroll-padding-top: 80px; }
+    .site-nav, .hero, .dashboard, .section, .why-section, .site-footer { padding-inline: 20px; }
+    .site-nav { padding-block: 12px; }
+    .nav-links { display: none; }
+    .site-nav .btn-primary { padding-inline: 14px; }
+    .hero h1 { font-size: clamp(38px, 10vw, 52px); }
+    .hero-sub { margin-bottom: 24px; }
+    .hero-stats { margin-top: 28px; padding-top: 18px; }
+    .vault-card { gap: 12px; padding: 16px; }
+    .vault-ring { width: 60px; }
+    .vault-ring-pct .pct-num { font-size: 18px; }
+    .pools-grid { grid-template-columns: minmax(0, 1fr); }
+    .pool-card-add { min-height: 130px; }
+    .step-card { padding: 16px; }
+    .form-input { font-size: 16px; }
+    .modal-footer .btn-ghost { padding-inline: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="logo" href="#top">
+        <span class="logo-icon" aria-hidden="true">₿</span>
+        <span class="logo-wordmark">Micro<span>Lock</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#why-sats">Why sats?</a>
+      </div>
+      <div class="nav-right">
+        <div class="sats-ticker">
+          <span class="dot" aria-hidden="true"></span>
+          <span>1 BTC = 100M sats</span>
+        </div>
+        <button class="btn-primary" type="button" data-create-pool>New pool</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="hero-label">Bitcoin savings demo</p>
+        <h1 id="hero-title">Save in <span class="accent-orange">sats,</span><br><span class="accent-mint">together.</span></h1>
+        <p class="hero-sub">Set a shared goal, record contributions in satoshis, and see how close your group is to reaching it.</p>
+        <div class="hero-ctas">
+          <button class="btn-primary" type="button" data-create-pool>Create a pool</button>
+          <a class="btn-mint" href="#pools">Explore pools <span aria-hidden="true">&nbsp;↓</span></a>
+        </div>
+        <dl class="hero-stats">
+          <div>
+            <dt class="hero-stat-label">Sats saved</dt>
+            <dd class="hero-stat-val orange" id="total-sats">—</dd>
+          </div>
+          <div>
+            <dt class="hero-stat-label">Pools</dt>
+            <dd class="hero-stat-val" id="total-pools">—</dd>
+          </div>
+          <div>
+            <dt class="hero-stat-label">Savers</dt>
+            <dd class="hero-stat-val mint" id="total-savers">—</dd>
+          </div>
+        </dl>
+      </div>
+      <section class="vault-showcase" aria-labelledby="showcase-title">
+        <h2 class="showcase-title" id="showcase-title">Pool progress</h2>
+        <div class="vault-list" id="vault-list"></div>
+      </section>
+    </section>
+
+    <section class="dashboard" id="pools" aria-labelledby="dashboard-title">
+      <div class="dashboard-header">
+        <h2 class="dashboard-title" id="dashboard-title">Savings pools</h2>
+        <p class="dashboard-note">This demo records simulated contributions in your browser.</p>
+      </div>
+      <noscript>
+        <p class="dashboard-note">Enable JavaScript to view or update the demo pools.</p>
+      </noscript>
+      <div class="pools-grid" id="pools-grid">
+        <button class="pool-card-add" id="add-pool" type="button" data-create-pool>
+          <span class="add-icon" aria-hidden="true">+</span>
+          <span class="add-label">Create a pool</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works" aria-labelledby="steps-title">
+      <h2 class="section-title" id="steps-title">How it works</h2>
+      <ol class="steps-grid" role="list">
+        <li class="step-card">
+          <span class="step-num" aria-hidden="true">01</span>
+          <h3 class="step-title">Set a goal</h3>
+          <p class="step-desc">Name your savings pool, choose a target in sats, and set a date to aim for.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num" aria-hidden="true">02</span>
+          <h3 class="step-title">Record savings</h3>
+          <p class="step-desc">Pick a preset or enter a custom amount to try a simulated contribution.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num" aria-hidden="true">03</span>
+          <h3 class="step-title">Track progress</h3>
+          <p class="step-desc">See how many sats are saved and how many days remain until your target date.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num" aria-hidden="true">04</span>
+          <h3 class="step-title">Reach your goal</h3>
+          <p class="step-desc">Your pool shows “Goal reached” when your savings meet the target.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="why-section" id="why-sats" aria-labelledby="why-title">
+      <div class="why-inner">
+        <div>
+          <h2 class="why-quote" id="why-title">Why save in <span class="hl">sats?</span></h2>
+          <p class="why-body">A satoshi, or sat, is the smallest on-chain unit of bitcoin. You can set a goal of 10,000 sats, for example, which is 0.0001 BTC.</p>
+        </div>
+        <dl class="why-stats-grid">
+          <div class="why-stat-box">
+            <dt class="why-stat-label">Sats per bitcoin</dt>
+            <dd class="why-stat-val mint">100M</dd>
+          </div>
+          <div class="why-stat-box">
+            <dt class="why-stat-label">Maximum bitcoin supply</dt>
+            <dd class="why-stat-val orange">21M BTC</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-brand">MicroLock</span>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+
+  <dialog class="modal" id="create-dialog" aria-labelledby="create-title" closedby="any">
+    <button class="modal-close" type="button" aria-label="Close" data-close-dialog>×</button>
+    <h2 class="modal-title" id="create-title">Create a pool</h2>
+    <p class="modal-sub">Choose what you’re saving for and set your target.</p>
+    <form id="create-form">
+      <div class="form-field">
+        <label class="form-label" for="pool-name">Pool name</label>
+        <input class="form-input" id="pool-name" name="name" placeholder="e.g. Weekend getaway" maxlength="48"
+               pattern=".*\S.*" title="Enter at least one non-space character" required autofocus>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="pool-description">Description (optional)</label>
+        <input class="form-input" id="pool-description" name="description" placeholder="e.g. A trip with friends" maxlength="100">
+      </div>
+      <div class="form-columns">
+        <div class="form-field">
+          <label class="form-label" for="pool-goal">Goal (sats)</label>
+          <input class="form-input" id="pool-goal" name="goal" type="number" inputmode="numeric"
+                 min="1" step="1" placeholder="100000" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="pool-duration">Target date</label>
+          <select class="form-input" id="pool-duration" name="duration">
+            <option value="7">In 7 days</option>
+            <option value="30" selected>In 30 days</option>
+            <option value="60">In 60 days</option>
+            <option value="90">In 90 days</option>
+            <option value="180">In 180 days</option>
+          </select>
+        </div>
+      </div>
+      <div class="sat-converter">
+        <span class="btc-icon" aria-hidden="true">₿</span>
+        <output class="converted" id="goal-estimate" for="pool-goal" aria-label="Estimated value in US dollars">—</output>
+        <span class="rate-note"></span>
+      </div>
+      <fieldset class="form-field">
+        <legend class="form-label">Pool icon</legend>
+        <div class="emoji-picker">
+          <label class="emoji-btn">
+            <input class="sr-only" type="radio" name="emoji" value="🎯" checked>
+            <span aria-hidden="true">🎯</span><span class="sr-only">Target</span>
+          </label>
+          <label class="emoji-btn">
+            <input class="sr-only" type="radio" name="emoji" value="✈️">
+            <span aria-hidden="true">✈️</span><span class="sr-only">Plane</span>
+          </label>
+          <label class="emoji-btn">
+            <input class="sr-only" type="radio" name="emoji" value="🏠">
+            <span aria-hidden="true">🏠</span><span class="sr-only">Home</span>
+          </label>
+          <label class="emoji-btn">
+            <input class="sr-only" type="radio" name="emoji" value="🎓">
+            <span aria-hidden="true">🎓</span><span class="sr-only">Education</span>
+          </label>
+          <label class="emoji-btn">
+            <input class="sr-only" type="radio" name="emoji" value="🛟">
+            <span aria-hidden="true">🛟</span><span class="sr-only">Lifebuoy</span>
+          </label>
+          <label class="emoji-btn">
+            <input class="sr-only" type="radio" name="emoji" value="🛠️">
+            <span aria-hidden="true">🛠️</span><span class="sr-only">Tools</span>
+          </label>
+          <label class="emoji-btn">
+            <input class="sr-only" type="radio" name="emoji" value="💻">
+            <span aria-hidden="true">💻</span><span class="sr-only">Laptop</span>
+          </label>
+        </div>
+      </fieldset>
+      <div class="modal-footer">
+        <button class="btn-ghost" type="button" data-close-dialog>Cancel</button>
+        <button class="btn-primary" type="submit">Create pool</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="contribute-dialog" aria-labelledby="contribute-title" closedby="any">
+    <button class="modal-close" type="button" aria-label="Close" data-close-dialog>×</button>
+    <h2 class="modal-title" id="contribute-title">Record a contribution</h2>
+    <div class="contrib-pool-info">
+      <span class="contrib-pool-emoji" id="contribute-emoji" aria-hidden="true"></span>
+      <div>
+        <p class="contrib-pool-name" id="contribute-name"></p>
+        <p class="contrib-pool-progress" id="contribute-progress"></p>
+      </div>
+    </div>
+    <p class="modal-sub" id="pool-complete" hidden>The savings goal has been reached.</p>
+    <form id="contribute-form">
+      <fieldset class="form-field">
+        <legend class="form-label">Quick amounts</legend>
+        <div class="sat-quick-amounts" id="quick-amounts"></div>
+      </fieldset>
+      <div class="form-field">
+        <label class="form-label" for="contribution-amount">Amount (sats)</label>
+        <input class="form-input" id="contribution-amount" name="amount" type="number" inputmode="numeric"
+               min="1" step="1" required autofocus aria-describedby="remaining-sats">
+        <p class="form-note" id="remaining-sats"></p>
+      </div>
+      <div class="sat-converter">
+        <span class="btc-icon" aria-hidden="true">₿</span>
+        <output class="converted" id="contribution-estimate" for="contribution-amount"
+                aria-label="Estimated value in US dollars">—</output>
+        <span class="rate-note"></span>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" type="button" data-close-dialog>Cancel</button>
+        <button class="btn-primary" type="submit">Record demo contribution</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="vault-template">
+    <article class="vault-card">
+      <div class="vault-ring" role="progressbar">
+        <span class="vault-ring-pct" aria-hidden="true"><span class="pct-num"></span><span class="pct-sym">%</span></span>
+      </div>
+      <div class="vault-info">
+        <div class="vault-heading">
+          <h3 class="vault-name"></h3>
+          <span class="vault-badge"></span>
+        </div>
+        <p class="vault-sats"><span class="sats-num"></span> <span class="sats-of"></span></p>
+        <div class="vault-members" aria-hidden="true"></div>
+      </div>
+    </article>
+  </template>
+
+  <template id="pool-template">
+    <article class="pool-card">
+      <div class="pool-card-header">
+        <span class="pool-emoji" aria-hidden="true"></span>
+        <span class="pool-days"></span>
+      </div>
+      <h3 class="pool-card-title"></h3>
+      <p class="pool-card-desc"></p>
+      <div class="pool-progress-bar" role="progressbar">
+        <div class="pool-progress-fill"></div>
+      </div>
+      <div class="pool-nums">
+        <p class="pool-saved"><span class="pool-amount"></span> <span class="pool-unit">sats</span></p>
+        <p class="pool-goal"></p>
+      </div>
+      <div class="pool-footer">
+        <div class="pool-members-row">
+          <div class="vault-members" aria-hidden="true"></div>
+          <span class="pool-member-count"></span>
+        </div>
+        <button class="pool-action" type="button"><span></span> <span aria-hidden="true">↗</span></button>
+      </div>
+    </article>
+  </template>
+
+  <p class="status-message" id="status-message" role="status"></p>
+
+  <script>
+    const storageKey = "microlock-pools-v1";
+    const satsPerBitcoin = 100_000_000;
+    const maxSats = 21_000_000 * satsPerBitcoin;
+    const demoUsdPerBitcoin = 100_000;
+    const day = 24 * 60 * 60 * 1000;
+    const formatNumber = new Intl.NumberFormat("en-US").format;
+    const formatDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format;
+    const examplePools = [
+      {
+        id: "weekend-getaway",
+        name: "Weekend getaway",
+        description: "A trip with friends",
+        emoji: "✈️",
+        goal: 500_000,
+        saved: 360_000,
+        targetAt: Date.now() + 24 * day,
+        members: ["Maya", "Jordan", "Kai"]
+      },
+      {
+        id: "emergency-fund",
+        name: "Emergency fund",
+        description: "A shared buffer for unexpected expenses",
+        emoji: "🛟",
+        goal: 100_000,
+        saved: 38_000,
+        targetAt: Date.now() + 58 * day,
+        members: ["Nia", "Ari"]
+      }
+    ];
+
+    const vaultList = document.getElementById("vault-list");
+    const poolsGrid = document.getElementById("pools-grid");
+    const vaultTemplate = document.getElementById("vault-template");
+    const poolTemplate = document.getElementById("pool-template");
+    const createDialog = document.getElementById("create-dialog");
+    const createForm = document.getElementById("create-form");
+    const goalInput = document.getElementById("pool-goal");
+    const goalEstimate = document.getElementById("goal-estimate");
+    const contributeDialog = document.getElementById("contribute-dialog");
+    const contributeForm = document.getElementById("contribute-form");
+    const amountInput = document.getElementById("contribution-amount");
+    const contributionEstimate = document.getElementById("contribution-estimate");
+    const quickAmounts = document.getElementById("quick-amounts");
+    const statusMessage = document.getElementById("status-message");
+
+    let pools = readPools() ?? examplePools;
+    let canPersist = true;
+    let saving = false;
+    let statusTimer;
+
+    function validSats(value) {
+      return Number.isSafeInteger(value) && value >= 0 && value <= maxSats;
+    }
+
+    function validPool(pool) {
+      return pool && typeof pool.id === "string" && typeof pool.name === "string" &&
+        typeof pool.description === "string" && typeof pool.emoji === "string" &&
+        validSats(pool.goal) && pool.goal > 0 && validSats(pool.saved) && pool.saved <= pool.goal &&
+        Number.isSafeInteger(pool.targetAt) && Array.isArray(pool.members) &&
+        pool.members.every(member => typeof member === "string");
+    }
+
+    function readPools() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey));
+        return Array.isArray(stored) && stored.every(validPool) ? stored : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function updatePools(form, change) {
+      function commit() {
+        if (canPersist) pools = readPools() ?? pools;
+        const updated = change(pools);
+        if (!updated) return false;
+        pools = updated;
+        if (canPersist) {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(pools));
+          } catch {
+            canPersist = false;
+          }
+        }
+        return true;
+      }
+
+      saving = true;
+      const submitButton = form.querySelector('[type="submit"]');
+      submitButton.disabled = true;
+      try {
+        // Serialize reads and writes across tabs when Web Locks are available.
+        if (canPersist && navigator.locks) {
+          const result = await navigator.locks.request(storageKey, commit).catch(() => null);
+          if (result !== null) return result;
+        }
+        return commit();
+      } finally {
+        saving = false;
+        submitButton.disabled = false;
+      }
+    }
+
+    function estimateUsd(sats) {
+      if (!validSats(sats) || sats === 0) return "—";
+      const dollars = (sats / satsPerBitcoin) * demoUsdPerBitcoin;
+      return dollars < 0.01 ? "< $0.01" : `≈ ${formatDollars(dollars)}`;
+    }
+
+    function showProgress(element, pool) {
+      const progress = (pool.saved / pool.goal) * 100;
+      const percent = pool.saved === pool.goal ? 100 : Math.min(99, Math.round(progress));
+      element.style.setProperty("--progress", `${progress}%`);
+      element.setAttribute("aria-label", `Savings progress for ${pool.name}`);
+      element.setAttribute("aria-valuenow", percent);
+      return percent;
+    }
+
+    function showMembers(element, members) {
+      for (const member of members) {
+        const avatar = document.createElement("span");
+        avatar.className = "member-avatar";
+        avatar.textContent = member.charAt(0);
+        element.append(avatar);
+      }
+    }
+
+    function makeVaultCard(pool, index) {
+      const card = vaultTemplate.content.firstElementChild.cloneNode(true);
+      const percent = showProgress(card.querySelector(".vault-ring"), pool);
+      card.classList.toggle("featured", index === 0);
+      card.querySelector(".pct-num").textContent = percent;
+      card.querySelector(".vault-name").textContent = pool.name;
+      card.querySelector(".sats-num").textContent = formatNumber(pool.saved);
+      card.querySelector(".sats-of").textContent = `of ${formatNumber(pool.goal)} sats`;
+      const badge = card.querySelector(".vault-badge");
+      badge.textContent = pool.saved === pool.goal ? "Goal reached" : "Saving";
+      badge.classList.add(index === 0 && pool.saved < pool.goal ? "active" : "saving");
+      showMembers(card.querySelector(".vault-members"), pool.members);
+      return card;
+    }
+
+    function makePoolCard(pool, index) {
+      const card = poolTemplate.content.firstElementChild.cloneNode(true);
+      const complete = pool.saved === pool.goal;
+      const daysLeft = Math.ceil((pool.targetAt - Date.now()) / day);
+      const days = card.querySelector(".pool-days");
+      days.classList.toggle("met", complete);
+      if (complete) {
+        days.textContent = "Goal reached";
+      } else if (daysLeft > 0) {
+        days.textContent = daysLeft === 1 ? "1 day left" : `${daysLeft} days left`;
+      } else {
+        days.textContent = "Target date passed";
+      }
+
+      card.querySelector(".pool-emoji").textContent = pool.emoji;
+      card.querySelector(".pool-card-title").textContent = pool.name;
+      card.querySelector(".pool-card-desc").textContent = pool.description;
+      card.querySelector(".pool-amount").textContent = formatNumber(pool.saved);
+      card.querySelector(".pool-goal").textContent = `of ${formatNumber(pool.goal)}`;
+      card.querySelector(".pool-member-count").textContent =
+        pool.members.length === 1 ? "1 member" : `${formatNumber(pool.members.length)} members`;
+      showProgress(card.querySelector(".pool-progress-bar"), pool);
+      showMembers(card.querySelector(".vault-members"), pool.members);
+      card.querySelector(".pool-progress-fill").classList.toggle("warm", index === 0);
+      card.querySelector(".pool-saved").classList.toggle("warm", index === 0);
+
+      const action = card.querySelector(".pool-action");
+      action.id = `pool-action-${pool.id}`;
+      action.firstElementChild.textContent = complete ? "View pool" : "Contribute";
+      action.setAttribute("aria-label", complete ? `View pool ${pool.name}` : `Contribute to ${pool.name}`);
+      action.addEventListener("click", () => openContribution(pool));
+      return card;
+    }
+
+    function renderPools() {
+      const focusedAction = document.activeElement?.matches(".pool-action") ? document.activeElement.id : "";
+      const total = pools.reduce((sum, pool) => sum + BigInt(pool.saved), 0n);
+      const savers = new Set(pools.flatMap(pool => pool.members));
+      document.getElementById("total-sats").textContent = formatNumber(total);
+      document.getElementById("total-pools").textContent = formatNumber(pools.length);
+      document.getElementById("total-savers").textContent = formatNumber(savers.size);
+      vaultList.replaceChildren(...pools.slice(0, 2).map(makeVaultCard));
+      poolsGrid.querySelectorAll(".pool-card").forEach(card => card.remove());
+      poolsGrid.prepend(...pools.map(makePoolCard));
+      document.getElementById(focusedAction)?.focus({ preventScroll: true });
+    }
+
+    function announce(message) {
+      clearTimeout(statusTimer);
+      statusMessage.textContent = canPersist ? message : message + " Changes are kept for this visit.";
+      statusTimer = setTimeout(() => { statusMessage.textContent = ""; }, 5000);
+    }
+
+    function updateAmountOptions() {
+      const amount = amountInput.valueAsNumber;
+      contributionEstimate.value = estimateUsd(amount);
+      for (const button of quickAmounts.children) {
+        const preset = Number(button.value);
+        button.disabled = preset > Number(amountInput.max);
+        button.setAttribute("aria-pressed", preset === amount && !button.disabled);
+      }
+    }
+
+    function showContributionPool(pool) {
+      const remaining = pool.goal - pool.saved;
+      const complete = remaining === 0;
+      const focusClose = complete && contributeForm.contains(document.activeElement);
+      document.getElementById("contribute-title").textContent = complete ? "Pool details" : "Record a contribution";
+      document.getElementById("contribute-emoji").textContent = pool.emoji;
+      document.getElementById("contribute-name").textContent = pool.name;
+      document.getElementById("contribute-progress").textContent =
+        `${formatNumber(pool.saved)} of ${formatNumber(pool.goal)} sats saved`;
+      document.getElementById("pool-complete").hidden = !complete;
+      contributeForm.hidden = complete;
+      if (focusClose) contributeDialog.querySelector(".modal-close").focus();
+      amountInput.max = remaining;
+      document.getElementById("remaining-sats").textContent = `${formatNumber(remaining)} sats left to reach the goal`;
+      updateAmountOptions();
+    }
+
+    function openContribution(pool) {
+      if (saving) return;
+      contributeDialog.dataset.poolId = pool.id;
+      contributeForm.reset();
+      showContributionPool(pool);
+      contributeDialog.showModal();
+    }
+
+    goalInput.max = maxSats;
+    for (const note of document.querySelectorAll(".rate-note")) {
+      note.textContent = `Demo rate $${formatNumber(demoUsdPerBitcoin)}/BTC`;
+    }
+    goalInput.addEventListener("input", () => { goalEstimate.value = estimateUsd(goalInput.valueAsNumber); });
+    amountInput.addEventListener("input", updateAmountOptions);
+
+    contributeDialog.addEventListener("close", () => {
+      if (document.activeElement === document.body) {
+        document.getElementById(`pool-action-${contributeDialog.dataset.poolId}`)?.focus({ preventScroll: true });
+      }
+    });
+
+    document.querySelectorAll("[data-create-pool]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (saving) return;
+        createForm.reset();
+        createDialog.showModal();
+      });
+    });
+
+    document.querySelectorAll("[data-close-dialog]").forEach(button => {
+      button.addEventListener("click", () => button.closest("dialog").close());
+    });
+
+    for (const amount of [1_000, 5_000, 10_000, 25_000]) {
+      const button = document.createElement("button");
+      const label = document.createElement("span");
+      const estimate = document.createElement("span");
+      button.type = "button";
+      button.className = "sat-quick-btn";
+      button.value = amount;
+      button.setAttribute("aria-label", `${formatNumber(amount)} sats`);
+      label.className = "sat-amount";
+      label.textContent = formatNumber(amount);
+      estimate.className = "sat-usd";
+      estimate.textContent = estimateUsd(amount);
+      button.append(label, estimate);
+      button.addEventListener("click", () => {
+        amountInput.value = amount;
+        updateAmountOptions();
+      });
+      quickAmounts.append(button);
+    }
+
+    createForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (saving || !createDialog.open) return;
+      const data = new FormData(createForm);
+      const pool = {
+        id: crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-"),
+        name: data.get("name").trim(),
+        description: data.get("description").trim(),
+        emoji: data.get("emoji"),
+        goal: goalInput.valueAsNumber,
+        saved: 0,
+        targetAt: Date.now() + Number(data.get("duration")) * day,
+        members: ["You"]
+      };
+      await updatePools(createForm, current => [pool, ...current]);
+      createDialog.close();
+      renderPools();
+      document.getElementById(`pool-action-${pool.id}`).focus();
+      announce(`Created ${pool.name}.`);
+    });
+
+    contributeForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (saving || !contributeDialog.open) return;
+      const id = contributeDialog.dataset.poolId;
+      const amount = amountInput.valueAsNumber;
+      let updatedPool;
+      const recorded = await updatePools(contributeForm, current => {
+        const pool = current.find(pool => pool.id === id);
+        if (!pool || !validSats(amount) || amount < 1 || amount > pool.goal - pool.saved) return null;
+        const members = pool.members.includes("You") ? pool.members : [...pool.members, "You"];
+        updatedPool = { ...pool, saved: pool.saved + amount, members };
+        return current.map(pool => pool.id === id ? updatedPool : pool);
+      });
+      if (recorded) {
+        contributeDialog.close();
+        renderPools();
+        document.getElementById(`pool-action-${id}`)?.focus({ preventScroll: true });
+        const message = `Recorded ${formatNumber(amount)} sats for ${updatedPool.name}.`;
+        announce(updatedPool.saved === updatedPool.goal ? message + " Goal reached." : message);
+        return;
+      }
+
+      renderPools();
+      const pool = pools.find(pool => pool.id === id);
+      if (pool && contributeDialog.open) {
+        showContributionPool(pool);
+        if (!contributeForm.hidden) amountInput.reportValidity();
+      }
+    });
+
+    window.addEventListener("storage", event => {
+      if (!canPersist || (event.key !== null && event.key !== storageKey)) return;
+      pools = readPools() ?? examplePools;
+      renderPools();
+      if (contributeDialog.open) {
+        const pool = pools.find(pool => pool.id === contributeDialog.dataset.poolId);
+        if (pool) showContributionPool(pool);
+        else contributeDialog.close();
+      }
+    });
+
+    renderPools();
+  </script>
+</body>
+</html>
